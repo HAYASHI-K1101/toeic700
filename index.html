@@ -86,6 +86,9 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-user-select
 .btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 .btn-ai{background:linear-gradient(135deg,#7c5cff,#4f8ef7);color:#fff}
 .btn:disabled{opacity:0.4}
+.level-toggle{display:flex;gap:8px;margin-bottom:12px}
+.lvl-btn{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s}
+.lvl-btn.active{background:#1a2f50;border-color:var(--accent);color:var(--accent)}
 .ai-row{display:flex;gap:8px;margin-bottom:12px}
 .ai-select{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-family:var(--font);font-size:13px}
 .vocab-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 20px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;transition:all 0.2s}
@@ -189,8 +192,12 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-user-select
   </div>
 
   <div id="quiz" class="panel">
-    <div class="section-title"><span>GRAMMAR QUIZ · PART 5</span><span class="ai-badge" id="aiTag" style="display:none">AI生成</span></div>
-    <div class="ai-row">
+    <div class="section-title"><span id="quizSectionTitle">GRAMMAR QUIZ · 中学基礎</span><span class="ai-badge" id="aiTag" style="display:none">AI生成</span></div>
+    <div class="level-toggle">
+      <button class="lvl-btn active" id="lvlBeginner" onclick="setLevel('beginner')">中学基礎</button>
+      <button class="lvl-btn" id="lvlToeic" onclick="setLevel('toeic')">TOEIC</button>
+    </div>
+    <div class="ai-row" id="aiRow" style="display:none">
       <select class="ai-select" id="aiCat">
         <option value="品詞・語形">品詞・語形</option>
         <option value="前置詞">前置詞</option>
@@ -202,7 +209,7 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-user-select
       <button class="btn btn-ai" style="flex:0 0 auto;padding:12px 16px" id="aiGenBtn" onclick="generateAI()">🤖 AI生成</button>
     </div>
     <div class="quiz-area">
-      <div class="quiz-meta"><span class="quiz-type" id="quizType">品詞問題</span><span class="quiz-num" id="quizNum">Q1 / 20</span></div>
+      <div class="quiz-meta"><span class="quiz-type" id="quizType">be動詞・肯定</span><span class="quiz-num" id="quizNum">Q1 / 16</span></div>
       <div class="question" id="questionText"></div>
       <div class="choices" id="quizChoices"></div>
       <div class="explain" id="explainBox"></div>
@@ -389,6 +396,24 @@ function prevVocab(){if(vocabIndex>0){vocabIndex--;showVocab();}}
 function speakVocab(){speak(vocab[vocabIndex].en);}
 function speak(text){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u);}
 
+const beginnerQuestions=[
+  {type:"be動詞・肯定",q:'「私は学生です」 I _____ a student.',choices:["am","is","are","do"],ans:0,explain:"主語 I に対応する be動詞は am。「主語＋be動詞＋〜」が基本の形。"},
+  {type:"be動詞・肯定",q:'「彼女は先生です」 She _____ a teacher.',choices:["am","are","is","be"],ans:2,explain:"主語 She（彼女）には is。He / She / It は is。"},
+  {type:"be動詞・肯定",q:'「あなたは親切です」 You _____ kind.',choices:["is","am","are","do"],ans:2,explain:"主語 You には are。"},
+  {type:"be動詞・否定",q:'「私は忙しくない」 I am _____ busy.',choices:["no","not","don't","isn't"],ans:1,explain:"be動詞の否定は後ろに not を置くだけ。"},
+  {type:"be動詞・疑問",q:'「あなたは学生ですか?」 _____ you a student?',choices:["Do","Is","Are","Am"],ans:2,explain:"be動詞の疑問文は be動詞を文の先頭へ。主語 you なので Are。"},
+  {type:"一般動詞・肯定",q:'「私はコーヒーが好きです」 I _____ coffee.',choices:["am like","like","am","do like"],ans:1,explain:"like は動作タイプの動詞。am は不要。文に動詞は1つだけ。"},
+  {type:"一般動詞・肯定",q:'「私はテニスをします」 I _____ tennis.',choices:["am play","play","am playing","do play"],ans:1,explain:"play をそのまま置くだけ。be動詞 am は混ぜない。"},
+  {type:"一般動詞・否定",q:'「私は紅茶が好きではない」 I _____ like tea.',choices:["am not","not","don't","isn't"],ans:2,explain:"一般動詞の否定は not ではなく don't を動詞の前に。"},
+  {type:"一般動詞・疑問",q:'「あなたはテニスをしますか?」 _____ you play tennis?',choices:["Are","Is","Do","Am"],ans:2,explain:"一般動詞の疑問文は Do を文の先頭に。Are ではない。"},
+  {type:"一般動詞・否定",q:'「私は魚を食べません」 I _____ eat fish.',choices:["am not","don't","not","doesn't"],ans:1,explain:"主語 I の一般動詞否定は don't。"},
+  {type:"三単現のs",q:'「彼女は英語を話します」 She _____ English.',choices:["speak","speaks","is speak","speaking"],ans:1,explain:"主語が she なので動詞に s。She speaks。"},
+  {type:"三単現のs",q:'「彼はテニスをします」 He _____ tennis.',choices:["play","plays","is play","do play"],ans:1,explain:"主語が he なので plays（s を付ける）。"},
+  {type:"三単現・否定",q:'「彼は魚を食べません」 He _____ eat fish.',choices:["don't","not","doesn't","isn't"],ans:2,explain:"主語が he の否定は doesn't。後ろの動詞は原形 eat に戻る。"},
+  {type:"三単現・疑問",q:'「彼女はテニスをしますか?」 _____ she play tennis?',choices:["Do","Does","Is","Are"],ans:1,explain:"主語が she の疑問は Does。動詞は原形 play（s は消える）。"},
+  {type:"三単現・疑問",q:'「彼はコーヒーが好きですか?」 Does he _____ coffee?',choices:["likes","like","liking","is like"],ans:1,explain:"Does が出たら動詞は原形 like。s は does が引き受ける。"},
+  {type:"三単現・否定",q:'「彼女はコーヒーを飲みません」 She doesn\'t _____ coffee.',choices:["drinks","drink","drinking","is drink"],ans:1,explain:"doesn't の後ろは原形 drink。"},
+];
 const baseQuestions=[
   {type:"品詞問題",q:'The manager gave a _____ presentation.',choices:["impressive","impressively","impress","impression"],ans:0,explain:"名詞 presentation を修飾するので形容詞 impressive。-ly は副詞。"},
   {type:"前置詞問題",q:'The conference will be held _____ March 15.',choices:["in","on","at","by"],ans:1,explain:"特定の日付の前は on。in は月/年、at は時刻。"},
@@ -411,9 +436,23 @@ const baseQuestions=[
   {type:"比較問題",q:'This is the _____ option available.',choices:["cheap","cheaper","cheapest","cheaply"],ans:2,explain:"the + 最上級 cheapest。"},
   {type:"時制問題",q:'When I arrived, the meeting _____ already started.',choices:["has","had","have","having"],ans:1,explain:"過去の時点より前 → 過去完了 had。"},
 ];
-let questions=baseQuestions.slice();
+let currentLevel='beginner';
+let questions=beginnerQuestions.slice();
 let quizIndex=0,correctCount=0,quizAnswered=false,aiMode=false;
 document.getElementById('qTotal').textContent=questions.length;
+
+function setLevel(lv){
+  currentLevel=lv;aiMode=false;
+  document.getElementById('lvlBeginner').classList.toggle('active',lv==='beginner');
+  document.getElementById('lvlToeic').classList.toggle('active',lv==='toeic');
+  document.getElementById('aiRow').style.display=lv==='toeic'?'flex':'none';
+  document.getElementById('quizSectionTitle').textContent=lv==='toeic'?'GRAMMAR QUIZ · TOEIC Part 5':'GRAMMAR QUIZ · 中学基礎';
+  questions=(lv==='toeic'?baseQuestions:beginnerQuestions).slice();
+  quizIndex=0;correctCount=0;
+  document.getElementById('qTotal').textContent=questions.length;
+  document.getElementById('correctCount').textContent='0';
+  loadQuestion();
+}
 
 function loadQuestion(){
   quizAnswered=false;
@@ -448,7 +487,7 @@ function selectChoice(el,i,q){
 }
 function updateAccuracy(){const done=quizIndex;document.getElementById('accuracy').textContent=(done>0?Math.round(correctCount/done*100):0)+'%';}
 function nextQuestion(){quizIndex++;loadQuestion();}
-function resetQuiz(){questions=baseQuestions.slice();aiMode=false;quizIndex=0;correctCount=0;document.getElementById('qTotal').textContent=questions.length;document.getElementById('correctCount').textContent='0';loadQuestion();}
+function resetQuiz(){questions=(currentLevel==='toeic'?baseQuestions:beginnerQuestions).slice();aiMode=false;quizIndex=0;correctCount=0;document.getElementById('qTotal').textContent=questions.length;document.getElementById('correctCount').textContent='0';loadQuestion();}
 
 async function generateAI(){
   const key=getApiKey();
