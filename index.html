@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TOEIC700">
+<meta name="theme-color" content="#0a0f1e">
+<title>TOEIC 700 Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a0f1e'/%3E%3Ctext x='90' y='118' font-size='80' font-family='monospace' font-weight='bold' fill='%234f8ef7' text-anchor='middle'%3E700%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0f1e;--surface:#111827;--surface2:#1a2235;--border:#2a3553;
+  --accent:#4f8ef7;--accent2:#34d399;--accent3:#f59e0b;--danger:#f87171;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --font:'Noto Sans JP',sans-serif;--mono:'Space Mono',monospace;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;overflow-x:hidden}
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+.app{max-width:560px;margin:0 auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top))}
+.header{display:flex;align-items:center;justify-content:space-between;padding:8px 0 16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.logo{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:2px}
+.head-right{display:flex;align-items:center;gap:10px}
+.score-badge{background:linear-gradient(135deg,#1e3a5f,#1a2235);border:1px solid var(--accent);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--accent);font-family:var(--mono)}
+.gear{font-size:18px;cursor:pointer;color:var(--text2)}
+.progress-section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+.progress-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.current-score{font-family:var(--mono);font-size:34px;font-weight:700;color:var(--accent);line-height:1}
+.target{font-size:12px;color:var(--text3);margin-top:4px}
+.days-left{text-align:right;font-size:12px;color:var(--text2)}
+.days-num{font-family:var(--mono);font-size:22px;color:var(--accent3);display:block}
+.score-bar{position:relative;height:8px;background:#1a2235;border-radius:8px;margin-bottom:8px;overflow:hidden}
+.score-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.8s ease}
+.score-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);font-family:var(--mono)}
+.panel{display:none;animation:fade 0.3s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.section-title{font-size:12px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;font-family:var(--mono);display:flex;justify-content:space-between;align-items:center}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px}
+.stat-val{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent)}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.streak-flame{color:var(--accent3);font-size:18px}
+.daily-tasks{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+.task-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.task-item:last-child{border-bottom:none}
+.task-check{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:13px}
+.task-check.done{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.task-info{flex:1}
+.task-name{font-size:14px;font-weight:500}
+.task-detail{font-size:11px;color:var(--text3)}
+.task-xp{font-size:11px;color:var(--accent3);font-family:var(--mono)}
+.listening-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:12px}
+.audio-player{background:var(--surface2);border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.play-btn{width:44px;height:44px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.audio-info{flex:1}
+.audio-title{font-size:13px;font-weight:500}
+.audio-meta{font-size:11px;color:var(--text3)}
+.script-toggle{font-size:12px;color:var(--accent);cursor:pointer;background:none;border:none;font-family:var(--font);padding:0;margin-bottom:12px;display:block}
+.script-text{font-size:13px;line-height:1.9;color:var(--text2);background:var(--surface2);border-radius:8px;padding:12px;display:none}
+.script-text.show{display:block}
+.quiz-area{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:12px}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.quiz-type{font-size:11px;color:var(--accent);background:#1a2f50;padding:4px 12px;border-radius:20px;font-family:var(--mono)}
+.quiz-num{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.question{font-size:16px;line-height:1.9;margin-bottom:18px;font-weight:500}
+.blank{display:inline-block;min-width:70px;height:22px;border-bottom:2px solid var(--accent);background:#1a2f50;border-radius:4px 4px 0 0;vertical-align:middle;text-align:center;font-family:var(--mono);color:var(--accent);line-height:22px;font-size:13px;padding:0 6px}
+.choices{display:grid;gap:8px}
+.choice{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:all 0.2s;font-size:14px;display:flex;align-items:center;gap:10px}
+.choice.correct{border-color:var(--accent2);background:#0d2418;color:var(--accent2)}
+.choice.wrong{border-color:var(--danger);background:#2a1515;color:var(--danger)}
+.choice-label{font-family:var(--mono);font-size:11px;color:var(--text3);min-width:18px}
+.explain{background:#0d1f15;border:1px solid #1a3a2a;border-radius:10px;padding:14px;margin-top:12px;font-size:13px;line-height:1.8;color:var(--accent2);display:none}
+.explain.show{display:block}
+.action-row{display:flex;gap:8px;margin-bottom:16px}
+.btn{padding:13px 20px;border-radius:10px;border:none;cursor:pointer;font-family:var(--font);font-size:14px;font-weight:500;transition:all 0.2s;flex:1}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.btn-ai{background:linear-gradient(135deg,#7c5cff,#4f8ef7);color:#fff}
+.btn:disabled{opacity:0.4}
+.ai-row{display:flex;gap:8px;margin-bottom:12px}
+.ai-select{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-family:var(--font);font-size:13px}
+.vocab-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 20px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;margin-bottom:12px;transition:all 0.2s}
+.vocab-en{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.vocab-phonetic{font-size:13px;color:var(--text3);margin-bottom:16px}
+.vocab-jp{font-size:19px;color:var(--accent2);display:none}
+.vocab-jp.show{display:block}
+.vocab-example{font-size:12px;color:var(--text2);margin-top:10px;line-height:1.7;display:none;padding:0 8px}
+.vocab-example.show{display:block}
+.vocab-level{font-size:10px;color:var(--text3);font-family:var(--mono);position:absolute;top:14px;right:16px}
+.tap-hint{font-size:11px;color:var(--text3);margin-top:14px}
+.curriculum-grid{display:grid;gap:10px}
+.week-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;transition:all 0.2s}
+.week-card.current{border-color:var(--accent);background:#111e35}
+.week-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.week-label{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.week-status{font-size:11px;padding:3px 10px;border-radius:20px}
+.status-current{background:#1a2f50;color:var(--accent)}
+.status-lock{background:var(--surface2);color:var(--text3)}
+.week-title{font-size:14px;font-weight:500;margin-bottom:6px}
+.week-topics{display:flex;gap:6px;flex-wrap:wrap}
+.topic-pill{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--surface2);color:var(--text2)}
+.progress-mini{height:3px;background:var(--surface2);border-radius:3px;margin-top:10px;overflow:hidden}
+.progress-mini-fill{height:100%;border-radius:3px;background:var(--accent2)}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(10,15,30,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:100}
+.tab{text-align:center;cursor:pointer;color:var(--text3);transition:color 0.2s;padding:4px}
+.tab.active{color:var(--accent)}
+.tab-icon{font-size:22px;display:block;margin-bottom:2px}
+.tab-label{font-size:10px}
+.toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent2);color:#04130c;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:500;opacity:0;transition:all 0.3s;z-index:200;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.install-hint{background:#1a2f50;border:1px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:16px;font-size:12px;line-height:1.7;color:var(--text2);position:relative}
+.install-hint b{color:var(--accent)}
+.install-close{position:absolute;top:8px;right:12px;color:var(--text3);cursor:pointer;font-size:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;width:100%;max-width:420px}
+.modal h3{font-size:16px;margin-bottom:6px}
+.modal p{font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:14px}
+.modal input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font-family:var(--mono);font-size:13px;margin-bottom:12px}
+.modal-note{font-size:11px;color:var(--text3);line-height:1.6;margin-bottom:14px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-badge{font-size:10px;background:#2d2150;color:#a78bfa;padding:2px 8px;border-radius:10px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">TOEIC JOURNEY</div>
+    <div class="head-right">
+      <div class="score-badge" id="totalXP">XP: 0</div>
+      <span class="gear" onclick="openSettings()">⚙️</span>
+    </div>
+  </div>
+
+  <div class="install-hint" id="installHint">
+    <span class="install-close" onclick="closeInstall()">×</span>
+    <b>📱 ホーム画面に追加して使おう</b><br>
+    Safariの共有ボタン → 「ホーム画面に追加」でアプリのように起動できます。学習の進捗は自動で保存されます。
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <div>
+        <div class="current-score" id="currentScore">185</div>
+        <div class="target">→ 目標 700点</div>
+      </div>
+      <div class="days-left"><span class="days-num" id="daysLeft">365</span>残り日数</div>
+    </div>
+    <div class="score-bar"><div class="score-fill" id="scoreFill" style="width:26.4%"></div></div>
+    <div class="score-labels"><span>0</span><span>175</span><span>350</span><span>525</span><span>700</span></div>
+  </div>
+
+  <div id="home" class="panel active">
+    <div class="section-title">TODAY'S TASKS</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">連続学習</div><div class="stat-val"><span class="streak-flame">🔥</span> <span id="streak">0</span></div><div class="stat-sub">日連続中</div></div>
+      <div class="stat-card"><div class="stat-label">今日の学習</div><div class="stat-val" id="todayMins">0</div><div class="stat-sub">分 / 目標30分</div></div>
+    </div>
+    <div class="daily-tasks" id="taskList"></div>
+    <div class="section-title" style="margin-top:20px">LISTENING PRACTICE</div>
+    <div class="listening-card">
+      <div class="audio-player">
+        <button class="play-btn" onclick="speakListening()">▶</button>
+        <div class="audio-info"><div class="audio-title">Part 1: 写真描写問題</div><div class="audio-meta">タップして音声を再生 · 初級</div></div>
+      </div>
+      <button class="script-toggle" onclick="toggleScript()">📜 スクリプト・和訳を見る</button>
+      <div class="script-text" id="scriptText">
+        <strong style="color:var(--accent)">英文：</strong> "The woman is sitting at her desk and typing on a keyboard."<br><br>
+        <strong style="color:var(--accent2)">和訳：</strong>「女性が机に座ってキーボードを打っています。」<br><br>
+        <strong style="color:var(--accent3)">ポイント：</strong> is sitting / is typing → 現在進行形で動作を描写
+      </div>
+      <div class="choices" id="listeningChoices">
+        <div class="choice" onclick="pickListening(this,false)"><span class="choice-label">A</span> The man is standing near a window</div>
+        <div class="choice" onclick="pickListening(this,true)"><span class="choice-label">B</span> The woman is working at her desk</div>
+        <div class="choice" onclick="pickListening(this,false)"><span class="choice-label">C</span> The office is empty</div>
+        <div class="choice" onclick="pickListening(this,false)"><span class="choice-label">D</span> Two people are having a meeting</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="quiz" class="panel">
+    <div class="section-title"><span>GRAMMAR QUIZ · PART 5</span><span class="ai-badge" id="aiTag" style="display:none">AI生成</span></div>
+    <div class="ai-row">
+      <select class="ai-select" id="aiCat">
+        <option value="品詞・語形">品詞・語形</option>
+        <option value="前置詞">前置詞</option>
+        <option value="時制">時制</option>
+        <option value="接続詞・関係詞">接続詞・関係詞</option>
+        <option value="語彙（ビジネス）">語彙（ビジネス）</option>
+        <option value="おまかせ（ランダム）">おまかせ</option>
+      </select>
+      <button class="btn btn-ai" style="flex:0 0 auto;padding:12px 16px" id="aiGenBtn" onclick="generateAI()">🤖 AI生成</button>
+    </div>
+    <div class="quiz-area">
+      <div class="quiz-meta"><span class="quiz-type" id="quizType">品詞問題</span><span class="quiz-num" id="quizNum">Q1 / 20</span></div>
+      <div class="question" id="questionText"></div>
+      <div class="choices" id="quizChoices"></div>
+      <div class="explain" id="explainBox"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>次の問題 →</button>
+      <button class="btn btn-secondary" onclick="resetQuiz()">最初から</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">正解数</div><div class="stat-val"><span id="correctCount">0</span>/<span id="qTotal">20</span></div></div>
+      <div class="stat-card"><div class="stat-label">正答率</div><div class="stat-val" id="accuracy">0%</div></div>
+    </div>
+  </div>
+
+  <div id="vocab" class="panel">
+    <div class="section-title">TOEIC頻出単語</div>
+    <div class="vocab-card" onclick="flipCard()" style="position:relative">
+      <div class="vocab-level" id="vocabLevel"></div>
+      <div class="vocab-en" id="vocabEn"></div>
+      <div class="vocab-phonetic" id="vocabPhonetic"></div>
+      <div class="vocab-jp" id="vocabJp"></div>
+      <div class="vocab-example" id="vocabEx"></div>
+      <div class="tap-hint" id="tapHint">タップして意味を確認</div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="prevVocab()">← 前へ</button>
+      <button class="btn btn-secondary" onclick="speakVocab()">🔊 発音</button>
+      <button class="btn btn-secondary" onclick="nextVocab()">次へ →</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">カード</div><div class="stat-val" id="vocabProgress">1 / 40</div></div>
+      <div class="stat-card"><div class="stat-label">累計習得</div><div class="stat-val" id="vocabTotal">0</div><div class="stat-sub">語</div></div>
+    </div>
+  </div>
+
+  <div id="curriculum" class="panel">
+    <div class="section-title">12ヶ月 LEARNING PLAN</div>
+    <div class="curriculum-grid" id="curriculumGrid"></div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <div class="tab active" onclick="switchTab('home',this)"><span class="tab-icon">🏠</span><span class="tab-label">今日</span></div>
+  <div class="tab" onclick="switchTab('quiz',this)"><span class="tab-icon">✏️</span><span class="tab-label">問題</span></div>
+  <div class="tab" onclick="switchTab('vocab',this)"><span class="tab-icon">📖</span><span class="tab-label">単語</span></div>
+  <div class="tab" onclick="switchTab('curriculum',this)"><span class="tab-icon">📅</span><span class="tab-label">計画</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>⚙️ AI問題生成の設定</h3>
+    <p>AIが新しいTOEIC問題を自動生成します。利用にはAnthropicのAPIキーが必要です（console.anthropic.com で取得）。</p>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-... （APIキー）" autocomplete="off">
+    <div class="modal-note">🔒 キーはこの端末のブラウザ内（localStorage）にのみ保存され、外部には送信されません。生成のたびにご自身のAPI利用料が発生します（1回あたり数円程度）。</div>
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="closeSettings()">閉じる</button>
+      <button class="btn btn-primary" onclick="saveKey()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY='toeic700_v2', AIKEY='toeic700_apikey', START='2026-06-08';
+const MODEL='claude-haiku-4-5-20251001';
+let state={xp:0,streak:0,lastStudy:null,todayMins:0,todayDate:null,vocabLearned:0,tasksDone:{},quizBest:0,installClosed:false};
+
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s)state={...state,...s};}catch(e){}
+  const today=new Date().toISOString().slice(0,10);
+  if(state.todayDate!==today){
+    state.todayMins=0;state.tasksDone={};state.todayDate=today;
+    if(state.lastStudy){const diff=Math.round((new Date(today)-new Date(state.lastStudy))/86400000);if(diff>1)state.streak=0;}
+  }
+  if(state.installClosed)document.getElementById('installHint').style.display='none';
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function getApiKey(){try{return localStorage.getItem(AIKEY)||'';}catch(e){return '';}}
+
+function daysRemaining(){const end=new Date(START);end.setDate(end.getDate()+365);return Math.max(Math.ceil((end-new Date())/86400000),0);}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+
+function refresh(){
+  document.getElementById('totalXP').textContent='XP: '+state.xp;
+  const score=Math.min(185+Math.floor(state.xp/4),700);
+  document.getElementById('currentScore').textContent=score;
+  document.getElementById('scoreFill').style.width=(score/700*100).toFixed(1)+'%';
+  document.getElementById('daysLeft').textContent=daysRemaining();
+  document.getElementById('streak').textContent=state.streak;
+  document.getElementById('todayMins').textContent=state.todayMins;
+  document.getElementById('vocabTotal').textContent=state.vocabLearned;
+}
+function addXP(n,mins){
+  state.xp+=n;state.todayMins+=(mins||1);
+  const today=new Date().toISOString().slice(0,10);
+  if(state.lastStudy!==today){state.streak+=1;state.lastStudy=today;}
+  refresh();save();
+}
+function closeInstall(){state.installClosed=true;save();document.getElementById('installHint').style.display='none';}
+
+function openSettings(){document.getElementById('apiKeyInput').value=getApiKey();document.getElementById('settingsModal').classList.add('show');}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('show');}
+function saveKey(){const k=document.getElementById('apiKeyInput').value.trim();try{localStorage.setItem(AIKEY,k);}catch(e){}closeSettings();toast(k?'APIキーを保存しました ✓':'APIキーをクリアしました');}
+
+const tasks=[
+  {id:'t1',name:'📚 単語10個を覚える',detail:'TOEIC頻出単語',xp:10,mins:8},
+  {id:'t2',name:'✏️ 文法問題10問',detail:'品詞・基本文型',xp:15,mins:10},
+  {id:'t3',name:'🎧 リスニング練習',detail:'Part 1・写真描写',xp:20,mins:7},
+  {id:'t4',name:'🔄 前日の復習',detail:'弱点問題の再チャレンジ',xp:10,mins:5},
+];
+function renderTasks(){
+  const el=document.getElementById('taskList');el.innerHTML='';
+  tasks.forEach(t=>{const done=state.tasksDone[t.id];
+    el.innerHTML+='<div class="task-item"><div class="task-check '+(done?'done':'')+'" onclick="checkTask(\''+t.id+'\','+t.xp+','+t.mins+')">'+(done?'✓':'')+'</div><div class="task-info"><div class="task-name">'+t.name+'</div><div class="task-detail">'+t.detail+'</div></div><div class="task-xp">+'+t.xp+' XP</div></div>';});
+}
+function checkTask(id,xp,mins){if(state.tasksDone[id])return;state.tasksDone[id]=true;addXP(xp,mins);renderTasks();toast('+'+xp+' XP 獲得！🔥 '+state.streak+'日連続');}
+
+const vocab=[
+  {en:"meeting",ph:"/ˈmiː.tɪŋ/",jp:"会議・ミーティング",ex:"We have a meeting at 10.（10時に会議があります）",lv:"初級"},
+  {en:"schedule",ph:"/ˈsked.juːl/",jp:"予定・スケジュール",ex:"Let me check my schedule.（予定を確認します）",lv:"初級"},
+  {en:"deadline",ph:"/ˈded.laɪn/",jp:"締め切り・期限",ex:"The deadline is Friday.（締め切りは金曜です）",lv:"初級"},
+  {en:"confirm",ph:"/kənˈfɜːrm/",jp:"確認する",ex:"Please confirm your reservation.（予約をご確認ください）",lv:"初級"},
+  {en:"available",ph:"/əˈveɪ.lə.bəl/",jp:"利用可能な・空いている",ex:"Are you available tomorrow?（明日空いていますか）",lv:"初級"},
+  {en:"regarding",ph:"/rɪˈɡɑːr.dɪŋ/",jp:"〜に関して",ex:"Regarding your order...（ご注文について…）",lv:"中級"},
+  {en:"postpone",ph:"/poʊstˈpoʊn/",jp:"延期する",ex:"We need to postpone the event.（イベントを延期します）",lv:"中級"},
+  {en:"department",ph:"/dɪˈpɑːrt.mənt/",jp:"部署・部門",ex:"the sales department（営業部）",lv:"初級"},
+  {en:"invoice",ph:"/ˈɪn.vɔɪs/",jp:"請求書",ex:"Please send an invoice.（請求書を送ってください）",lv:"中級"},
+  {en:"colleague",ph:"/ˈkɑː.liːɡ/",jp:"同僚",ex:"My colleague will help you.（同僚が手伝います）",lv:"初級"},
+  {en:"attend",ph:"/əˈtend/",jp:"出席する",ex:"I will attend the seminar.（セミナーに出席します）",lv:"初級"},
+  {en:"approve",ph:"/əˈpruːv/",jp:"承認する",ex:"The budget was approved.（予算が承認された）",lv:"中級"},
+  {en:"shipment",ph:"/ˈʃɪp.mənt/",jp:"出荷・発送品",ex:"The shipment arrived today.（荷物が今日届いた）",lv:"中級"},
+  {en:"warranty",ph:"/ˈwɔːr.ən.ti/",jp:"保証",ex:"a one-year warranty（1年間の保証）",lv:"中級"},
+  {en:"refund",ph:"/ˈriː.fʌnd/",jp:"返金",ex:"a full refund（全額返金）",lv:"初級"},
+  {en:"estimate",ph:"/ˈes.tɪ.mət/",jp:"見積もり",ex:"a cost estimate（費用の見積もり）",lv:"中級"},
+  {en:"renew",ph:"/rɪˈnuː/",jp:"更新する",ex:"renew a contract（契約を更新する）",lv:"中級"},
+  {en:"submit",ph:"/səbˈmɪt/",jp:"提出する",ex:"submit a report（報告書を提出する）",lv:"初級"},
+  {en:"facility",ph:"/fəˈsɪl.ə.ti/",jp:"施設・設備",ex:"a parking facility（駐車場施設）",lv:"中級"},
+  {en:"inquiry",ph:"/ˈɪn.kwə.ri/",jp:"問い合わせ",ex:"a customer inquiry（顧客からの問い合わせ）",lv:"中級"},
+  {en:"purchase",ph:"/ˈpɜːr.tʃəs/",jp:"購入する・購入",ex:"purchase an order（注文を購入する）",lv:"初級"},
+  {en:"colleagues",ph:"/ˈkɑː.liːɡz/",jp:"同僚たち",ex:"meet with colleagues（同僚と会う）",lv:"初級"},
+  {en:"reimburse",ph:"/ˌriː.ɪmˈbɜːrs/",jp:"払い戻す・返済する",ex:"reimburse travel costs（旅費を払い戻す）",lv:"上級"},
+  {en:"itinerary",ph:"/aɪˈtɪn.ə.rer.i/",jp:"旅程・行程表",ex:"a travel itinerary（旅行の行程表）",lv:"上級"},
+  {en:"warehouse",ph:"/ˈwer.haʊs/",jp:"倉庫",ex:"store goods in a warehouse（倉庫に保管する）",lv:"中級"},
+  {en:"agenda",ph:"/əˈdʒen.də/",jp:"議題・予定表",ex:"the meeting agenda（会議の議題）",lv:"中級"},
+  {en:"negotiate",ph:"/nɪˈɡoʊ.ʃi.eɪt/",jp:"交渉する",ex:"negotiate a deal（取引を交渉する）",lv:"上級"},
+  {en:"colleague",ph:"/ˈkɑː.liːɡ/",jp:"同僚",ex:"a close colleague（親しい同僚）",lv:"初級"},
+  {en:"applicant",ph:"/ˈæp.lɪ.kənt/",jp:"応募者・志願者",ex:"a job applicant（求職者）",lv:"中級"},
+  {en:"merger",ph:"/ˈmɜːr.dʒɚ/",jp:"合併",ex:"a company merger（企業合併）",lv:"上級"},
+  {en:"warranty",ph:"/ˈwɔːr.ən.ti/",jp:"保証書",ex:"under warranty（保証期間内）",lv:"中級"},
+  {en:"complimentary",ph:"/ˌkɑːm.pləˈmen.tər.i/",jp:"無料の",ex:"a complimentary breakfast（無料の朝食）",lv:"上級"},
+  {en:"vendor",ph:"/ˈven.dɚ/",jp:"販売業者・仕入先",ex:"a software vendor（ソフト販売業者）",lv:"中級"},
+  {en:"quarterly",ph:"/ˈkwɔːr.tɚ.li/",jp:"四半期ごとの",ex:"a quarterly report（四半期報告書）",lv:"中級"},
+  {en:"expire",ph:"/ɪkˈspaɪr/",jp:"期限が切れる",ex:"The coupon expires soon.（クーポンはまもなく失効）",lv:"中級"},
+  {en:"colleague",ph:"/ˈkɑː.liːɡ/",jp:"同僚",ex:"former colleague（元同僚）",lv:"初級"},
+  {en:"compensation",ph:"/ˌkɑːm.pənˈseɪ.ʃən/",jp:"報酬・補償",ex:"a compensation package（報酬体系）",lv:"上級"},
+  {en:"sufficient",ph:"/səˈfɪʃ.ənt/",jp:"十分な",ex:"sufficient funds（十分な資金）",lv:"中級"},
+  {en:"prompt",ph:"/prɑːmpt/",jp:"迅速な・促す",ex:"prompt delivery（迅速な配達）",lv:"中級"},
+  {en:"acquire",ph:"/əˈkwaɪr/",jp:"獲得する・買収する",ex:"acquire a company（会社を買収する）",lv:"上級"},
+];
+let vocabIndex=0,vocabFlipped=false;
+function showVocab(){
+  vocabFlipped=false;const v=vocab[vocabIndex];
+  document.getElementById('vocabEn').textContent=v.en;
+  document.getElementById('vocabPhonetic').textContent=v.ph;
+  document.getElementById('vocabLevel').textContent=v.lv;
+  document.getElementById('vocabJp').textContent=v.jp;
+  document.getElementById('vocabJp').classList.remove('show');
+  document.getElementById('vocabEx').textContent=v.ex;
+  document.getElementById('vocabEx').classList.remove('show');
+  document.getElementById('tapHint').style.display='block';
+  document.getElementById('vocabProgress').textContent=(vocabIndex+1)+' / '+vocab.length;
+}
+function flipCard(){
+  if(vocabFlipped)return;vocabFlipped=true;
+  document.getElementById('vocabJp').classList.add('show');
+  document.getElementById('vocabEx').classList.add('show');
+  document.getElementById('tapHint').style.display='none';
+  state.vocabLearned=Math.min(state.vocabLearned+1,3000);
+  addXP(3,1);speakVocab();
+}
+function nextVocab(){if(vocabIndex<vocab.length-1){vocabIndex++;showVocab();}}
+function prevVocab(){if(vocabIndex>0){vocabIndex--;showVocab();}}
+function speakVocab(){speak(vocab[vocabIndex].en);}
+function speak(text){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u);}
+
+const baseQuestions=[
+  {type:"品詞問題",q:'The manager gave a _____ presentation.',choices:["impressive","impressively","impress","impression"],ans:0,explain:"名詞 presentation を修飾するので形容詞 impressive。-ly は副詞。"},
+  {type:"前置詞問題",q:'The conference will be held _____ March 15.',choices:["in","on","at","by"],ans:1,explain:"特定の日付の前は on。in は月/年、at は時刻。"},
+  {type:"時制問題",q:'By the time she arrives, we _____ the project.',choices:["finish","will finish","will have finished","are finishing"],ans:2,explain:"by the time + 現在形 → 主節は未来完了。"},
+  {type:"語彙問題",q:'Please _____ that you received this email.',choices:["confirm","confine","confuse","confer"],ans:0,explain:"confirm「確認する」。ビジネス頻出。"},
+  {type:"接続詞問題",q:'_____ it was raining, the event was not cancelled.',choices:["Because","Although","Unless","Since"],ans:1,explain:"逆接の Although「〜にもかかわらず」。"},
+  {type:"動詞問題",q:'All employees must _____ the new safety rules.',choices:["follow","following","followed","follows"],ans:0,explain:"助動詞 must の後ろは原形 follow。"},
+  {type:"代名詞問題",q:'The team finished _____ work ahead of schedule.',choices:["it","its","it's","their"],ans:1,explain:"名詞を修飾する所有格 its。"},
+  {type:"比較問題",q:'This model is _____ than the previous one.',choices:["expensive","more expensive","most expensive","expensively"],ans:1,explain:"than があるので比較級 more expensive。"},
+  {type:"前置詞問題",q:'The report is due _____ the end of the month.',choices:["in","at","by","on"],ans:2,explain:"by「〜までに」期限を表す。"},
+  {type:"品詞問題",q:'The new software increased productivity _____.',choices:["significant","significance","significantly","signify"],ans:2,explain:"動詞 increased を修飾する副詞 significantly。"},
+  {type:"関係詞問題",q:'The candidate _____ resume impressed us was hired.',choices:["who","whom","whose","which"],ans:2,explain:"後ろの名詞 resume を修飾する所有格 whose。"},
+  {type:"語彙問題",q:'We need to _____ the meeting until next week.',choices:["postpone","propose","promote","provide"],ans:0,explain:"postpone「延期する」。"},
+  {type:"時制問題",q:'She _____ at this company for ten years.',choices:["works","has worked","working","is work"],ans:1,explain:"for + 期間 → 現在完了 has worked。"},
+  {type:"接続詞問題",q:'You can call _____ email us with your questions.',choices:["and","or","but","so"],ans:1,explain:"選択肢を並べる or。"},
+  {type:"品詞問題",q:'The instructions were not _____ enough.',choices:["clear","clearly","clarify","clarity"],ans:0,explain:"be動詞の後ろは形容詞 clear。"},
+  {type:"前置詞問題",q:'The store is located _____ Main Street.',choices:["in","at","on","by"],ans:2,explain:"通り名の前は on。"},
+  {type:"動詞問題",q:'The manager asked the staff _____ overtime.',choices:["work","to work","working","worked"],ans:1,explain:"ask 人 to do の形。"},
+  {type:"語彙問題",q:'Please _____ your application by Friday.',choices:["submit","subscribe","subtract","substitute"],ans:0,explain:"submit「提出する」。"},
+  {type:"比較問題",q:'This is the _____ option available.',choices:["cheap","cheaper","cheapest","cheaply"],ans:2,explain:"the + 最上級 cheapest。"},
+  {type:"時制問題",q:'When I arrived, the meeting _____ already started.',choices:["has","had","have","having"],ans:1,explain:"過去の時点より前 → 過去完了 had。"},
+];
+let questions=baseQuestions.slice();
+let quizIndex=0,correctCount=0,quizAnswered=false,aiMode=false;
+document.getElementById('qTotal').textContent=questions.length;
+
+function loadQuestion(){
+  quizAnswered=false;
+  document.getElementById('aiTag').style.display=aiMode?'inline-block':'none';
+  if(quizIndex>=questions.length){
+    document.getElementById('questionText').textContent='クイズ終了！お疲れ様でした 🎉';
+    document.getElementById('quizChoices').innerHTML='';
+    document.getElementById('explainBox').classList.remove('show');
+    document.getElementById('nextBtn').disabled=true;
+    if(correctCount>state.quizBest){state.quizBest=correctCount;save();}
+    return;
+  }
+  const q=questions[quizIndex];
+  document.getElementById('quizType').textContent=q.type;
+  document.getElementById('quizNum').textContent='Q'+(quizIndex+1)+' / '+questions.length;
+  document.getElementById('questionText').innerHTML=q.q.replace('_____','<span class="blank">____</span>');
+  document.getElementById('explainBox').classList.remove('show');
+  document.getElementById('nextBtn').disabled=true;
+  const c=document.getElementById('quizChoices');c.innerHTML='';
+  const labels=['A','B','C','D'];
+  q.choices.forEach((ch,i)=>{const div=document.createElement('div');div.className='choice';div.innerHTML='<span class="choice-label">'+labels[i]+'</span>'+ch;div.onclick=()=>selectChoice(div,i,q);c.appendChild(div);});
+  updateAccuracy();
+}
+function selectChoice(el,i,q){
+  if(quizAnswered)return;quizAnswered=true;
+  const all=document.querySelectorAll('#quizChoices .choice');
+  if(i===q.ans){el.classList.add('correct');correctCount++;addXP(8,1);toast('正解！+8 XP');}
+  else{el.classList.add('wrong');all[q.ans].classList.add('correct');addXP(2,1);}
+  document.getElementById('correctCount').textContent=correctCount;
+  const exp=document.getElementById('explainBox');exp.textContent=q.explain;exp.classList.add('show');
+  document.getElementById('nextBtn').disabled=false;
+}
+function updateAccuracy(){const done=quizIndex;document.getElementById('accuracy').textContent=(done>0?Math.round(correctCount/done*100):0)+'%';}
+function nextQuestion(){quizIndex++;loadQuestion();}
+function resetQuiz(){questions=baseQuestions.slice();aiMode=false;quizIndex=0;correctCount=0;document.getElementById('qTotal').textContent=questions.length;document.getElementById('correctCount').textContent='0';loadQuestion();}
+
+async function generateAI(){
+  const key=getApiKey();
+  if(!key){openSettings();toast('まずAPIキーを設定してください');return;}
+  const cat=document.getElementById('aiCat').value;
+  const btn=document.getElementById('aiGenBtn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span>生成中';
+  const prompt='あなたはTOEIC問題の作成者です。TOEIC Part 5形式の4択穴埋め問題を5問、初級〜中級レベルで作成してください。テーマは「'+cat+'」。次のJSON配列のみを出力し、前後に説明やマークダウンは一切付けないこと。形式: [{"type":"短い分類名(日本語)","q":"英文。空欄は必ず _____ (アンダースコア5個)","choices":["A","B","C","D"],"ans":正解の0-3のindex,"explain":"日本語で簡潔な解説"}]';
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:MODEL,max_tokens:1500,messages:[{role:"user",content:prompt}]})
+    });
+    if(!res.ok){const t=await res.text();throw new Error('API '+res.status+': '+t.slice(0,120));}
+    const data=await res.json();
+    let text=data.content.map(b=>b.type==='text'?b.text:'').join('').trim();
+    text=text.replace(/```json/g,'').replace(/```/g,'').trim();
+    const arr=JSON.parse(text);
+    const valid=arr.filter(q=>q.q&&Array.isArray(q.choices)&&q.choices.length===4&&typeof q.ans==='number');
+    if(!valid.length)throw new Error('問題を解析できませんでした');
+    questions=valid;aiMode=true;quizIndex=0;correctCount=0;
+    document.getElementById('qTotal').textContent=questions.length;
+    document.getElementById('correctCount').textContent='0';
+    loadQuestion();
+    toast('🤖 AIが'+valid.length+'問を生成しました！');
+  }catch(e){
+    toast('生成に失敗: '+e.message);
+  }finally{
+    btn.disabled=false;btn.innerHTML='🤖 AI生成';
+  }
+}
+
+const curriculum=[
+  {w:"月1-2",title:"英語の土台づくり",topics:["発音","基本単語100","超基本文法"],progress:65,status:"current"},
+  {w:"月2-3",title:"中学英語の完全復習",topics:["be動詞","一般動詞","疑問文"],status:"lock"},
+  {w:"月3-4",title:"TOEIC文法基礎",topics:["品詞","時制","前置詞"],status:"lock"},
+  {w:"月4-5",title:"リスニング基礎",topics:["Part 1","Part 2","音の変化"],status:"lock"},
+  {w:"月5-6",title:"読解スピード強化",topics:["Part 5","速読"],status:"lock"},
+  {w:"月7-8",title:"ビジネス語彙集中",topics:["ビジネス英語","メール表現"],status:"lock"},
+  {w:"月9-10",title:"実戦演習",topics:["模擬試験","時間管理"],status:"lock"},
+  {w:"月11-12",title:"700点突破仕上げ",topics:["直前対策","本番シミュ"],status:"lock"},
+];
+function initCurriculum(){
+  const g=document.getElementById('curriculumGrid');g.innerHTML='';
+  curriculum.forEach(c=>{const isCurrent=c.status==='current';
+    const status=isCurrent?'<span class="week-status status-current">学習中</span>':'<span class="week-status status-lock">🔒</span>';
+    const pills=c.topics.map(t=>'<span class="topic-pill">'+t+'</span>').join('');
+    g.innerHTML+='<div class="week-card '+c.status+'"><div class="week-header"><span class="week-label">'+c.w+'</span>'+status+'</div><div class="week-title">'+c.title+'</div><div class="week-topics">'+pills+'</div>'+(isCurrent?'<div class="progress-mini"><div class="progress-mini-fill" style="width:'+c.progress+'%"></div></div>':'')+'</div>';});
+}
+function toggleScript(){document.getElementById('scriptText').classList.toggle('show');}
+function speakListening(){speak("The woman is sitting at her desk and typing on a keyboard.");}
+let listeningDone=false;
+function pickListening(el,correct){if(listeningDone)return;listeningDone=true;const all=document.querySelectorAll('#listeningChoices .choice');if(correct){el.classList.add('correct');addXP(20,5);toast('正解！+20 XP');}else{el.classList.add('wrong');all[1].classList.add('correct');addXP(5,5);}}
+function switchTab(id,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));document.getElementById(id).classList.add('active');btn.classList.add('active');window.scrollTo(0,0);}
+
+load();refresh();renderTasks();showVocab();loadQuestion();initCurriculum();
+</script>
+</body>
+</html>
